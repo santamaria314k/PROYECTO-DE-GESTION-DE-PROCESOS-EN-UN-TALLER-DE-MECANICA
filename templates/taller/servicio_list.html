@@ -1,0 +1,74 @@
+{% extends 'taller/base.html' %}
+
+{% block title %}Servicios - Taller Mecánico{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-wrench-adjustable"></i> Servicios</h1>
+    <a href="{% url 'servicio_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nueva Orden</a>
+</div>
+
+<form method="get" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <select name="estado" class="form-control">
+                <option value="">Todos los estados</option>
+                <option value="pendiente" {% if request.GET.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                <option value="en_proceso" {% if request.GET.estado == 'en_proceso' %}selected{% endif %}>En Proceso</option>
+                <option value="completado" {% if request.GET.estado == 'completado' %}selected{% endif %}>Completado</option>
+                <option value="entregado" {% if request.GET.estado == 'entregado' %}selected{% endif %}>Entregado</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-secondary w-100">Filtrar</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>Orden</th>
+            <th>Vehículo</th>
+            <th>Cliente</th>
+            <th>Fecha Ingreso</th>
+            <th>Estado</th>
+            <th>Costo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for servicio in servicios %}
+        <tr>
+            <td><a href="{% url 'servicio_detail' servicio.pk %}">#{{ servicio.pk }}</a></td>
+            <td>{{ servicio.vehiculo.placa }} - {{ servicio.vehiculo.marca }}</td>
+            <td>{{ servicio.vehiculo.cliente.nombre }} {{ servicio.vehiculo.cliente.apellido }}</td>
+            <td>{{ servicio.fecha_ingreso|date:"d/m/Y H:i" }}</td>
+            <td><span class="badge badge-{{ servicio.estado }}">{{ servicio.get_estado_display }}</span></td>
+            <td>${{ servicio.costo_total|floatformat:0 }}</td>
+            <td>
+                <a href="{% url 'servicio_detail' servicio.pk %}" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
+                <a href="{% url 'servicio_update' servicio.pk %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                <a href="{% url 'servicio_delete' servicio.pk %}" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted">No hay servicios registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&estado={{ request.GET.estado }}">&laquo;</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&estado={{ request.GET.estado }}">&raquo;</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

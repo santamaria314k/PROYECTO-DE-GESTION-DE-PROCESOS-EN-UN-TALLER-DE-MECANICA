@@ -1,0 +1,65 @@
+{% extends 'taller/base.html' %}
+
+{% block title %}Orden #{{ servicio.pk }} - Taller Mecánico{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-clipboard-check"></i> Orden de Servicio #{{ servicio.pk }}</h1>
+    <a href="{% url 'servicio_update' servicio.pk %}" class="btn btn-warning"><i class="bi bi-pencil"></i> Editar</a>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Información del Servicio</h5></div>
+            <div class="card-body">
+                <p><strong>Vehículo:</strong> <a href="{% url 'vehiculo_detail' servicio.vehiculo.pk %}">{{ servicio.vehiculo }}</a></p>
+                <p><strong>Cliente:</strong> {{ servicio.vehiculo.cliente }}</p>
+                <p><strong>Fecha Ingreso:</strong> {{ servicio.fecha_ingreso|date:"d/m/Y H:i" }}</p>
+                <p><strong>Fecha Entrega:</strong> {{ servicio.fecha_entrega|date:"d/m/Y H:i"|default:"Pendiente" }}</p>
+                <p><strong>Estado:</strong> <span class="badge badge-{{ servicio.estado }}">{{ servicio.get_estado_display }}</span></p>
+                <p><strong>Problema Reportado:</strong><br>{{ servicio.descripcion_problema }}</p>
+                <p><strong>Observaciones:</strong><br>{{ servicio.observaciones|default:"Sin observaciones" }}</p>
+                <hr>
+                <h4 class="text-end text-success">Total: ${{ servicio.costo_total|floatformat:0 }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Detalle de Servicios Realizados</h5>
+                <a href="{% url 'detalle_create' servicio.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i> Agregar</a>
+            </div>
+            <div class="card-body">
+                {% if detalles %}
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Descripción</th>
+                            <th>Cantidad</th>
+                            <th>Costo Unit.</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in detalles %}
+                        <tr>
+                            <td>{{ d.descripcion }}</td>
+                            <td>{{ d.cantidad }}</td>
+                            <td>${{ d.costo_unitario|floatformat:0 }}</td>
+                            <td>${{ d.costo_unitario|floatformat:0|add:d.cantidad|default:d.costo_unitario|floatformat:0 }}</td>
+                            <td><a href="{% url 'detalle_delete' d.pk %}" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">No se han agregado detalles a esta orden.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

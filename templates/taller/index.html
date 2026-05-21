@@ -1,0 +1,96 @@
+{% extends 'taller/base.html' %}
+
+{% block title %}Inicio - Taller Mecánico{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-speedometer2"></i> Panel de Control</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card card-stat border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-primary">{{ total_clientes }}</h5>
+                <p class="card-text">Clientes</p>
+                <a href="{% url 'cliente_list' %}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat border-info">
+            <div class="card-body">
+                <h5 class="card-title text-info">{{ total_vehiculos }}</h5>
+                <p class="card-text">Vehículos</p>
+                <a href="{% url 'vehiculo_list' %}" class="btn btn-sm btn-outline-info">Ver todos</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat border-warning">
+            <div class="card-body">
+                <h5 class="card-title text-warning">{{ servicios_pendientes }}</h5>
+                <p class="card-text">Pendientes</p>
+                <a href="{% url 'servicio_list' %}?estado=pendiente" class="btn btn-sm btn-outline-warning">Ver</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stat border-success">
+            <div class="card-body">
+                <h5 class="card-title text-success">${{ ingresos_mes|floatformat:0 }}</h5>
+                <p class="card-text">Ingresos del Mes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Servicios Recientes</h5>
+                <a href="{% url 'servicio_create' %}" class="btn btn-sm btn-primary">Nuevo Servicio</a>
+            </div>
+            <div class="card-body">
+                {% if servicios_recientes %}
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Vehículo</th>
+                            <th>Estado</th>
+                            <th>Costo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for servicio in servicios_recientes %}
+                        <tr>
+                            <td><a href="{% url 'servicio_detail' servicio.pk %}">#{{ servicio.pk }}</a></td>
+                            <td>{{ servicio.vehiculo.placa }}</td>
+                            <td><span class="badge badge-{{ servicio.estado }}">{{ servicio.get_estado_display }}</span></td>
+                            <td>${{ servicio.costo_total|floatformat:0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">No hay servicios registrados.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'cliente_create' %}" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Registrar Cliente</a>
+                    <a href="{% url 'vehiculo_create' %}" class="btn btn-outline-info"><i class="bi bi-car-front"></i> Registrar Vehículo</a>
+                    <a href="{% url 'servicio_create' %}" class="btn btn-outline-success"><i class="bi bi-wrench-adjustable"></i> Nueva Orden de Servicio</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
